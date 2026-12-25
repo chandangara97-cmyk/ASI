@@ -1,33 +1,47 @@
-# Scheme Hub 2026 | Field Operations & GIS Suite
+# TrueScan
 
-An unofficial, independent React & TypeScript application built for field survey operations, urban property assessments, and AMRUT-grade GIS ward boundary surveying in Himachal Pradesh.
+Converts PDF or image statements to Excel (and a text PDF) and shows the results on a web page.
 
-## Features
+**All PDF pages and images are scanned by [MinerU](https://github.com/opendatalab/MinerU), and by nothing else.**
+There is no fallback reader, so every result is marked "needs review".
 
-### 1. GIS Property Survey & AMRUT Boundary Suite
-- **Town & Ward Database**: Pre-loaded with official ward boundary outlines for 67 urban bodies across Himachal Pradesh (572 wards).
-- **Ward Boundary Digitizer**: Interactive canvas digitizer to draw new ward polygons, inspect and drag vertex nodes, and auto-close boundary rings.
-- **AMRUT Standards & Topology Validation**: Real-time topology checking for self-intersections (bow-tie geometries), ring closure, sliver polygon warnings, and geodesic area/perimeter calculation.
-- **Geodetic Spatial Reference**: Dual WGS84 (EPSG:4326) and Transverse Mercator UTM Zone 43N (EPSG:32643) projection calculations with Ground Control Points (GCP) reference table.
-- **Multi-Format GIS Exports**:
-  - **ESRI Shapefiles (.shp, .shx, .dbf, .prj)**: Standards-compliant binary shapefile package with AMRUT attribute schema (`WARD_NO`, `ULB_NAME`, `AREA_SQKM`, `PERIM_M`).
-  - **OGC KML**: Layered KML with styled polygons and property inspection placemarks.
-  - **AMRUT GeoJSON**: RFC 7946 FeatureCollection with CRS urn metadata.
-- **Property Parcel Enumeration & Geo-Tagging**: Mobile-ready field form for recording owner, house no., land/plinth areas, occupancy, use, and GPS geo-tags with automatic point-in-polygon ward determination.
-- **Municipal Tax Assessment**: Form-A (Assessment Roll) and Form-E (Rateable Value Factors F1 to F5) CSV generators.
+## MinerU server
+On a machine with enough memory (a GPU is best):
 
-### 2. Office & Bills Master
-- **TA/DA Calculation Sheet**: Full tour claim preparation with designation rates (ENUM / SUP / SSO), multiple tour ranges, 100%/70%/30% slabs, hotel toggle, and single-page A4 landscape print layout.
-- **Daily Tour Diary**: Activity and journey tracking in sync with monthly tour bills.
-- **Tentative Tour Programme**: Annexure-III replica for advance tour scheduling.
+    pip install "mineru[torch]"
+    mineru-api --host 0.0.0.0 --port 8000 --api-key CHOOSE_A_KEY
 
-### 3. Field Tools Directory & Survey Indices
-- Directory of 14 field utilities covering PLFS monitoring, Urban Frame Survey (UFS) progress, block locator, boundary register, and scrutiny validators.
-- Real-time survey indices dashboard for Central (MoSPI) and HP State (DES) indicators (PLFS, CPI, IIP, WPI, GDP, ASUSE, HCES, ASI, HP GSDP).
-- Advance Release Calendar and official publication tracker.
+In TrueScan set `MINERU_API_URL` to that address and `MINERU_API_KEY` to the key. Use HTTPS over the
+internet, because your documents are sent to it.
 
-## Development
+## Run on your computer
+    pip install -r requirements.txt
+    python truescan.py
 
-- Built with React 19, TypeScript, Vite, and Tailwind CSS.
-- Dev server runs on port 3000: `npm run dev`.
-- Production build: `npm run build`.
+Set `MINERU_API_URL` first (or install `mineru[torch]` here to scan on this computer).
+
+## Run online (Render, Docker)
+1. Create a Web Service from this repository and choose Docker.
+2. Deploy and open the service address. No password is needed.
+
+Each browser has a private workspace, deleted after an hour without use or on restart.
+Anyone with the address can use the server, but cannot see your upload.
+To require a sign-in, set `TRUESCAN_PASSWORD` (12 characters or more).
+
+## Unit data page
+Open `/unit`, choose the kind of data and a file.
+
+| Data | Script |
+|---|---|
+| Balance sheet, P&L | `fetch_balance_sheet.py` (uses `fetch_entries.py`) |
+| Salary, attendance | `fetch_salary.py` |
+| Man-day return | `fetch_manday.py` |
+| Fixed assets | `fetch_fixed_assets.py` |
+| Other | `fetch_other.py` |
+
+Each script also runs alone: `python fetch_salary.py file.xlsx`.
+
+## Instructions understood
+`balance sheet`, `profit and loss`, `without schedules`, `financial only`
+
+**Do not commit client documents to this repository.**
