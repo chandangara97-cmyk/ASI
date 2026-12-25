@@ -18,6 +18,7 @@ tr.u,tr.u input,tr.u select{background:var(--warn)}
 small{color:var(--mute)}.bad{color:var(--bad)}
 </style></head><body><main>
 <h1>ASI Return Desk</h1><small>Part I, 2025-26. Read the unit's papers, check every figure, then export.</small>
+<p><a href="asi-results.html" style="color:var(--acc);font-weight:700">View results →</a></p>
 <h2>Unit particulars</h2><div class="grid" id="unit"></div>
 <h2>Unit's documents</h2>
 <input type="file" id="files" multiple accept=".pdf,.xlsx,.xls,.csv,image/*">
@@ -78,6 +79,7 @@ R=[['C','Gross assets, closing',sum('close')],['C','Actual additions',sum('add')
 ...Object.keys(H).filter(k=>/^[FG]\d/.test(k)&&t[k]).map(k=>[k[0],H[k],t[k]]),
 ['H/I','Total inputs',inputs],['J','Gross sales',s('J_SALE')],
 ['Result','Total input',input],['Result','Total output',output],['Result','Gross value added',gva],['Result','Net value added',nva],['Result','Net income',ni],['Result','Profit (ASI)',ni-emol]];
+try{localStorage.setItem('asi_blocks',JSON.stringify(R))}catch(e){}
 $('out').innerHTML='<tr><th>Block</th><th>Item</th><th>₹</th></tr>'+R.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td class="n">${fmt(r[2])}</td></tr>`).join('');
 const c=[],n=S.rows.filter(r=>!r.ok).length,m=S.rows.filter(r=>!r.head).length;
 if(!S.rows.length)c.push('No figures yet. Read documents or add rows.');
@@ -120,6 +122,7 @@ if(/\.(xlsx?|csv)$/i.test(f.name)){const wb=XLSX.read(await f.arrayBuffer());for
 else if(/\.pdf$/i.test(f.name)){const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;for(let p=1;p<=pdf.numPages;p++){say(', page '+p+' of '+pdf.numPages);const pg=await pdf.getPage(p),v1=pg.getViewport({scale:1}),v=pg.getViewport({scale:1600/Math.max(v1.width,v1.height)}),[c,x]=canvas(v.width,v.height);await pg.render({canvasContext:x,viewport:v}).promise;await ask(f.name+' p'+p,'',await jpg(c))}}
 else{const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),[c,x]=canvas(b.width*k,b.height*k);x.drawImage(b,0,0,c.width,c.height);await ask(f.name,'',await jpg(c))}}
 $('read').onclick=async()=>{const fs=[...$('files').files];if(!fs.length)return $('status').textContent='Choose files first.';
+if(!sample&&fs.every(f=>/\.(xlsx?|csv)$/i.test(f.name))){let n=0;try{for(const f of fs){const wb=XLSX.read(await f.arrayBuffer());for(const s of wb.SheetNames)for(const r of XLSX.utils.sheet_to_json(wb.Sheets[s],{header:1})){const a=r.filter(v=>typeof v==='number'),label=r.find(v=>typeof v==='string');if(a.length&&label){S.rows.push({label,amt:a[0],open:a[1]??'',head:'',src:f.name+' / '+s});n++}}}save();draw();$('status').textContent=n+' rows loaded. Choose a head for each and check it.'}catch(e){$('status').textContent='Could not read the file: '+e.message}return}
 if(!sample)return $('status').textContent='Automatic reading is not available in this view. Open the published page in Claude, or add rows by hand.';
 $('read').disabled=true;ctl=new AbortController();
 try{for(const f of fs)await readFile(f);$('status').textContent='Done. Now check the yellow rows.'}

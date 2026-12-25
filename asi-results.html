@@ -21,7 +21,8 @@ td.num{text-align:right;white-space:nowrap}td.flag{background:#fff2a8}
 <body>
 <header><h1>ASI Extraction Results</h1></header>
 <main>
-<p>Choose your <b>_rebuilt.xlsx</b> file. It is read on this device and is not uploaded.</p>
+<p><a href="./">← Back to data extraction</a></p>
+<p>Figures from the main page appear below. Or choose your <b>_rebuilt.xlsx</b> file. It is read on this device and is not uploaded.</p>
 <input type="file" id="file" accept=".xlsx">
 <p id="status" role="status"></p>
 <nav id="tabs"></nav>
@@ -44,6 +45,28 @@ function show(ws,button){
     }
   }
 }
+function fromMain(){
+  let rows=[],blocks=[];
+  try{rows=JSON.parse(localStorage.getItem('asi')||'{}').rows||[];blocks=JSON.parse(localStorage.getItem('asi_blocks')||'[]')}catch(e){}
+  if(!rows.length){$('status').textContent='No figures on the main page yet.';return}
+  const wb=new ExcelJS.Workbook();
+  const a=wb.addWorksheet('Extracted figures');
+  a.addRow(['Item','This year','Previous year','Source','Checked']);
+  rows.forEach(x=>{const line=a.addRow([x.label,x.amt,x.open,x.src,x.ok?'Yes':'No']);if(!x.ok)line.getCell(5).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2A8'}}});
+  const b=wb.addWorksheet('Block totals');
+  b.addRow(['Block','Item','Amount']);blocks.forEach(x=>b.addRow(x));
+  list(wb);
+  $('status').textContent=rows.length+' rows from the main page. Highlighted: not yet checked.';
+}
+function list(wb){
+  $('tabs').replaceChildren();
+  wb.worksheets.forEach((ws,i)=>{
+    const b=document.createElement('button');
+    b.textContent=ws.name;b.onclick=()=>show(ws,b);$('tabs').append(b);
+    if(!i)show(ws,b);
+  });
+}
+fromMain();
 $('file').onchange=async e=>{
   const file=e.target.files[0];
   if(!file)return;
@@ -51,11 +74,7 @@ $('file').onchange=async e=>{
   try{
     const wb=new ExcelJS.Workbook();
     await wb.xlsx.load(await file.arrayBuffer());
-    wb.worksheets.forEach((ws,i)=>{
-      const b=document.createElement('button');
-      b.textContent=ws.name;b.onclick=()=>show(ws,b);$('tabs').append(b);
-      if(!i)show(ws,b);
-    });
+    list(wb);
     $('status').textContent=`${file.name}: ${wb.worksheets.length} sheet(s). Highlighted cells need checking.`;
   }catch(err){$('status').textContent='Could not read this file: '+err.message}
 };
