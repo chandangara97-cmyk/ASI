@@ -54,7 +54,7 @@ function fromMain(){
   a.addRow(['Item','This year','Previous year','Source','Checked']);
   rows.forEach(x=>{const line=a.addRow([x.label,x.amt,x.open,x.src,x.ok?'Yes':'No']);if(!x.ok)line.getCell(5).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2A8'}}});
   const b=wb.addWorksheet('Block totals');
-  b.addRow(['Block','Item','Amount']);blocks.forEach(x=>b.addRow(x));
+  b.addRow(['Block','Item','Amount','Status','Note']);blocks.forEach(x=>b.addRow(x));
   list(wb);
   $('status').textContent=rows.length+' rows from the main page. Highlighted: not yet checked.';
 }
